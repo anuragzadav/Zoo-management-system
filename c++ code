@@ -1,0 +1,255 @@
+#include <iostream>
+#include <queue>
+#include <list>
+#include <unordered_map>
+using namespace std;
+
+#define MAX 10
+
+// ANIMAL CLASSES
+
+class Animal {
+public:
+    virtual void makeSound() {
+        cout << "Animal makes sound\n";
+    }
+};
+
+class Lion : public Animal {
+public:
+    void makeSound() {
+        cout << "Lion: Roar\n";
+    }
+};
+
+class Elephant : public Animal {
+public:
+    void makeSound() {
+        cout << "Elephant: Trumpet\n";
+    }
+};
+
+class Monkey : public Animal {
+public:
+    void makeSound() {
+        cout << "Monkey: Ooh Ooh Aah Aah\n";
+    }
+};
+
+class Bird : public Animal {
+public:
+    void makeSound() {
+        cout << "Bird: Chirping\n";
+    }
+};
+
+class Snake : public Animal {
+public:
+    void makeSound() {
+        cout << "Snake: Hissing\n";
+    }
+};
+
+// LRU CACHE
+
+class LRUCache {
+    int capacity;
+    list<int> dq;
+    unordered_map<int, list<int>::iterator> map;
+
+public:
+    LRUCache(int cap) {
+        capacity = cap;
+    }
+
+    void visit(int place) {
+        if(map.find(place) != map.end()) {
+            dq.erase(map[place]);
+        }
+        else if(dq.size() == capacity) {
+            int last = dq.back();
+            dq.pop_back();
+            map.erase(last);
+        }
+
+        dq.push_front(place);
+        map[place] = dq.begin();
+    }
+
+    void showStatus(string names[]) {
+        if(dq.empty()) {
+            cout << "No locations visited yet\n";
+            return;
+        }
+
+        cout << "Most Recently Visited: " << names[dq.front()] << endl;
+        cout << "Least Recently Visited: " << names[dq.back()] << endl;
+    }
+};
+
+// GRAPH CLASS
+
+class Graph {
+    int adj[MAX][MAX];
+    int n;
+
+public:
+    Graph(int nodes) {
+        n = nodes;
+        for(int i = 0; i < n; i++)
+            for(int j = 0; j < n; j++)
+                adj[i][j] = 0;
+    }
+
+    void addEdge(int u, int v) {
+        adj[u][v] = 1;
+        adj[v][u] = 1;
+    }
+
+    void BFS(int start, string names[]) {
+        bool visited[MAX] = {false};
+        queue<int> q;
+
+        q.push(start);
+        visited[start] = true;
+
+        cout << "BFS Traversal: ";
+        bool first = true;
+
+        while(!q.empty()) {
+            int node = q.front();
+            q.pop();
+
+            if(!first) cout << ", ";
+            cout << names[node];
+            first = false;
+
+            for(int i = 0; i < n; i++) {
+                if(adj[node][i] == 1 && !visited[i]) {
+                    q.push(i);
+                    visited[i] = true;
+                }
+            }
+        }
+        cout << endl;
+    }
+
+    void DFSUtil(int node, bool visited[], string names[], bool &first) {
+        if(!first) cout << ", ";
+        cout << names[node];
+        first = false;
+
+        visited[node] = true;
+
+        for(int i = 0; i < n; i++) {
+            if(adj[node][i] == 1 && !visited[i]) {
+                DFSUtil(i, visited, names, first);
+            }
+        }
+    }
+
+    void DFS(int start, string names[]) {
+        bool visited[MAX] = {false};
+        bool first = true;
+
+        cout << "DFS Traversal: ";
+        DFSUtil(start, visited, names, first);
+        cout << endl;
+    }
+};
+
+// MAIN FUNCTION
+
+int main() {
+
+    string names[] = {
+        "Lion",
+        "Elephant",
+        "Monkey",
+        "Birds Section",
+        "Reptile House"
+    };
+
+    Animal* zoo[5];
+
+    zoo[0] = new Lion();
+    zoo[1] = new Elephant();
+    zoo[2] = new Monkey();
+    zoo[3] = new Bird();
+    zoo[4] = new Snake();
+
+    LRUCache lru(5);
+
+    Graph g(5);
+    g.addEdge(0, 1);
+    g.addEdge(0, 2);
+    g.addEdge(1, 3);
+    g.addEdge(2, 4);
+
+    int choice;
+
+    do {
+        while(true) {
+            cout << "\n===== ZOO MANAGEMENT SYSTEM =====\n";
+            cout << "1. Visit Location\n";
+            cout << "2. BFS Traversal\n";
+            cout << "3. DFS Traversal\n";
+            cout << "4. Show LRU Status\n";
+            cout << "5. Exit\n";
+            cout << "Enter choice: ";
+            cin >> choice;
+
+            if(choice >= 1 && choice <= 5) break;
+            cout << "Invalid choice! Try again.\n";
+        }
+
+        switch(choice) {
+
+            case 1: {
+            int loc;
+
+            while(true) {
+                cout << "\nSelect Location:\n";
+                cout << "0. Lion\n1. Elephant\n2. Monkey\n";
+                cout << "3. Birds Section\n4. Reptile House\n";
+                cout << "5. Back to Main Menu\n";
+                cout << "Enter choice: ";
+                cin >> loc;
+
+                if(loc >= 0 && loc <= 4) {
+                    cout << names[loc] << " -> ";
+                    zoo[loc]->makeSound();
+                    lru.visit(loc);
+                }
+                else if(loc == 5) {
+                    break; // go back to main menu
+                }
+                else {
+                    cout << "Invalid choice! Try again.\n";
+                }
+            }
+
+            break;
+        }
+
+            case 2:
+                g.BFS(0, names);
+                break;
+
+            case 3:
+                g.DFS(0, names);
+                break;
+
+            case 4:
+                lru.showStatus(names);
+                break;
+
+            case 5:
+                cout << "Exiting...\n";
+                break;
+        }
+
+    } while(choice != 5);
+
+    return 0;
+}
